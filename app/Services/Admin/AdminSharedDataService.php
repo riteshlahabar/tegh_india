@@ -29,7 +29,7 @@ class AdminSharedDataService
                 ->whereDate('due_date', '<', $today)
                 ->count();
             $openInvoices = Invoice::where('outstanding', '>', 0)->count();
-            $salesPersons = Invoice::query()->whereNotNull('sales_person')->distinct()->orderBy('sales_person')->pluck('sales_person');
+            $salesPersons = Invoice::query()->visibleTo(auth()->user())->whereNotNull('sales_person')->distinct()->orderBy('sales_person')->pluck('sales_person');
             $branches = Invoice::query()->whereNotNull('branch')->distinct()->orderBy('branch')->pluck('branch');
         }
 

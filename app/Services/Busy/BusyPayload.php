@@ -61,6 +61,28 @@ final class BusyPayload
         return $default;
     }
 
+    /**
+     * The broker BUSY holds against an invoice, stored as `sales_person`.
+     *
+     * Apna Bazar sends it as `Brokername`, and an empty string there means BUSY has
+     * no broker -- so a blank clears the old name. The default applies only when the
+     * response carries no broker field at all.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public static function broker(array $row, ?string $default = null): ?string
+    {
+        foreach ($row as $key => $value) {
+            if (self::normalizeKey((string) $key) === 'brokername') {
+                $name = trim((string) $value);
+
+                return $name !== '' ? $name : null;
+            }
+        }
+
+        return self::pick($row, ['SalesPerson', 'sales_person'], $default);
+    }
+
     public static function city(array $row, ?string $default = null): ?string
     {
         $explicit = self::pick($row, ['City', 'city', 'station', 'Station']);

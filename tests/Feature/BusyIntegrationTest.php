@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Busy\BusyApiClient;
 use App\Services\Busy\BusyApiException;
 use App\Services\Busy\BusyEndpoints;
+use App\Services\Busy\BusyPayload;
 use App\Services\Busy\BusySyncService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -184,6 +185,41 @@ class BusyIntegrationTest extends TestCase
         $this->assertSame('2026-09-01', optional($invoice->next_followup_on)->toDateString());
         $this->assertEquals(245000.0, (float) $invoice->outstanding);
         $this->assertSame('ABC Electricals Pvt Ltd', $party->name);
+    }
+
+    public function test_broker_name_is_read_from_the_outstanding_response(): void
+    {
+        $this->assertSame('MR.BUNNY', BusyPayload::broker(['Brokername' => ' MR.BUNNY ']));
+        $this->assertSame('Mrs.Reena', BusyPayload::broker(['Brokername' => 'Mrs.Reena'], 'MR.BUNNY'));
+        $this->assertNull(BusyPayload::broker(['Brokername' => ''], 'MR.BUNNY'));
+        $this->assertSame('MR.BUNNY', BusyPayload::broker(['Inv_No' => 'TCIPL/1'], 'MR.BUNNY'));
+    }
+
+    public function test_sync_stores_changes_and_clears_the_invoice_broker(): void
+    {
+        $broker = 'MR.BUNNY';
+        Http::fake([
+            '*get_outstanding.php' => function () use (&$broker) {
+                return Http::response(['statuscode' => 200, 'result' => [[
+                    'ERPCode' => 423,
+                    'Brokername' => $broker,
+                    'Inv_Date' => '2026-07-01 00:00:00',
+                    'Inv_No' => 'TCIPL/1001/26-27',
+                    'Account_Name' => 'ABC Electricals Pvt Ltd',
+                    'Inv_Amount' => 1000,
+                    'Outstanding_Amt' => 1000,
+                    'DueDate' => '2026-07-31 00:00:00',
+                ]]], 200);
+            },
+            '*' => Http::response(['statuscode' => 200, 'result' => []], 200),
+        ]);
+
+        foreach (['MR.BUNNY' => 'MR.BUNNY', 'Mrs.Reena' => 'Mrs.Reena', '' => null] as $sent => $stored) {
+            $broker = $sent;
+            app(BusySyncService::class)->sync('test', company: 'mumbai');
+
+            $this->assertSame($stored, Invoice::where('invoice_no', 'TCIPL/1001/26-27')->firstOrFail()->sales_person);
+        }
     }
 
     public function test_sync_marks_invoices_paid_when_they_leave_outstanding(): void

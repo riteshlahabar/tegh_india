@@ -4,7 +4,7 @@
     <div class="d-flex justify-content-between"><span class="text-muted">Contact Person</span><span>{{ $party->contact_person }}</span></div>
     <div class="d-flex justify-content-between"><span class="text-muted">Mobile</span><span>{{ $party->mobile }}</span></div>
     <div class="d-flex justify-content-between"><span class="text-muted">Email</span><span>{{ $party->email }}</span></div>
-    <div class="d-flex justify-content-between"><span class="text-muted">Sales Person</span><span>{{ $party->sales_person }}</span></div>
+    <div class="d-flex justify-content-between"><span class="text-muted">Broker Name</span><span class="text-end">{{ $invoices->pluck('sales_person')->filter()->unique()->implode(', ') ?: '-' }}</span></div>
     <div class="d-flex justify-content-between"><span class="text-muted">Credit Limit</span><span>{{ inr($party->credit_limit) }}</span></div>
     <div class="d-flex justify-content-between"><span class="text-muted">Payment Terms</span><span>{{ $party->payment_terms }}</span></div>
   </div>

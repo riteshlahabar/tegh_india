@@ -363,7 +363,7 @@ class AdminController extends Controller
             fputcsv($out, [
                 'Party', 'Code', 'Contact', 'Mobile', 'Email', 'City', 'Invoice No.', 'Narration',
                 'Invoice Date', 'Due Date', 'Invoice Amt', 'Received', 'Outstanding',
-                'Days Overdue', 'Sales Person', 'Assigned', 'Status',
+                'Days Overdue', 'Broker Name', 'Assigned', 'Status',
             ]);
             foreach ($rows as $invoice) {
                 fputcsv($out, [

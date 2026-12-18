@@ -24,7 +24,7 @@ class ReportPageService
             ['key' => 'ptp', 'name' => 'Payment Promise Report', 'icon' => 'fa-handshake', 'desc' => 'All active, upcoming and broken payment promises.'],
             ['key' => 'overdue', 'name' => 'Overdue Report', 'icon' => 'fa-triangle-exclamation', 'desc' => 'Invoices past due date with days overdue and assigned telecaller.'],
             ['key' => 'party', 'name' => 'Party-wise Outstanding', 'icon' => 'fa-building', 'desc' => 'Outstanding rolled up by customer across all invoices.'],
-            ['key' => 'salesperson', 'name' => 'Salesperson-wise Outstanding', 'icon' => 'fa-user-tie', 'desc' => 'Outstanding rolled up by the original sales owner.'],
+            ['key' => 'salesperson', 'name' => 'Broker-wise Outstanding', 'icon' => 'fa-user-tie', 'desc' => 'Outstanding rolled up by the broker on each invoice.'],
         ];
 
         return [
@@ -107,7 +107,7 @@ class ReportPageService
                 'amount' => $group->sum('outstanding'),
             ])->values(),
             'salesperson' => $invoices->groupBy('sales_person')->map(fn ($group, $name) => [
-                'label' => $name ?: 'Unassigned',
+                'label' => $name ?: 'No broker',
                 'count' => $group->count(),
                 'amount' => $group->sum('outstanding'),
             ])->values(),

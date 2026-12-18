@@ -12,7 +12,7 @@
       @endforeach
     </select>
     <select class="form-select" style="width:160px;" name="sales">
-      <option value="">Salesperson</option>
+      <option value="">Broker Name</option>
       @foreach($salesPersons as $person)
         <option value="{{ $person }}" @selected(($filters['sales'] ?? '') === $person)>{{ $person }}</option>
       @endforeach

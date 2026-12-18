@@ -5,7 +5,7 @@
     <input class="form-control" name="party" value="{{ $filters['party'] ?? '' }}" placeholder="Search party">
     <input class="form-control" name="invoice" value="{{ $filters['invoice'] ?? '' }}" placeholder="Invoice number">
     <select class="form-select" name="sales">
-      <option value="">Sales Person</option>
+      <option value="">Broker Name</option>
       @foreach($salesPersons as $person)
         <option value="{{ $person }}" @selected(($filters['sales'] ?? '') === $person)>{{ $person }}</option>
       @endforeach
@@ -49,7 +49,7 @@
         <tr>
           <th>Party</th><th class="col-wide">Code</th><th class="col-wide">City</th><th class="col-wide">Contact</th><th class="col-wide">Mobile</th><th class="col-wide">Email</th><th>Invoice No.</th><th class="col-wide">Narration</th>
           <th>Invoice Date</th><th>Due Date</th><th>Invoice Amt</th><th class="col-wide">Received</th><th>Outstanding</th><th>Days Overdue</th>
-          <th class="col-wide">Sales Person</th><th class="col-wide">Assigned</th><th>Status</th><th class="col-actions">Action</th>
+          <th class="col-wide">Broker Name</th><th class="col-wide">Assigned</th><th>Status</th><th class="col-actions">Action</th>
         </tr>
       </thead>
       <tbody>
@@ -69,7 +69,7 @@
             <td class="col-wide">{{ inr($invoice->received_amount) }}</td>
             <td><b style="color:{{ $invoice->outstanding > 0 ? 'var(--red)' : 'var(--green)' }};">{{ inr($invoice->outstanding) }}</b></td>
             <td>{{ $invoice->days_overdue > 0 ? $invoice->days_overdue : '-' }}</td>
-            <td class="col-wide">{{ $invoice->sales_person }}</td>
+            <td class="col-wide">{{ $invoice->sales_person ?: '-' }}</td>
             <td class="col-wide">{{ $invoice->assignee?->name }}</td>
             <td><span class="badge-status {{ crm_status_class($invoice->computed_status) }}">{{ $invoice->computed_status }}</span></td>
             <td class="col-actions">@include('partials.dashboard.action-buttons', ['invoice' => $invoice])</td>
