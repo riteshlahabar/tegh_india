@@ -10,14 +10,12 @@
         <option value="{{ $person }}" @selected(($filters['sales'] ?? '') === $person)>{{ $person }}</option>
       @endforeach
     </select>
-    <select class="form-select" name="po_name">
-      <option value="">PO Name</option>
-      @forelse($poNames as $poName)
-        <option value="{{ $poName }}" @selected(($filters['po_name'] ?? '') === $poName)>{{ $poName }}</option>
-      @empty
-        <option value="" disabled>No PO names received from BUSY yet</option>
-      @endforelse
-    </select>
+    <input class="form-control" name="po_name" list="poNameOptions" value="{{ $filters['po_name'] ?? '' }}" placeholder="PO Name" aria-label="PO Name" autocomplete="off">
+    <datalist id="poNameOptions">
+      @foreach($poNames as $poName)
+        <option value="{{ $poName }}"></option>
+      @endforeach
+    </datalist>
     <select class="form-select" name="company" id="regionFilter">
       <option value="">Region</option>
       @foreach($cities as $city)

@@ -123,7 +123,13 @@ class OutstandingPageService
             $query->where('sales_person', $filters['sales']);
         }
         if (! empty($filters['po_name'])) {
-            $query->where('po_name', $filters['po_name']);
+            // A name picked from the list matches exactly, so "3380" does not
+            // also bring "13380". Anything half-typed searches within the name.
+            $poName = $filters['po_name'];
+            $isFullName = Invoice::query()->visibleTo(auth()->user())->where('po_name', $poName)->exists();
+            $isFullName
+                ? $query->where('po_name', $poName)
+                : $query->where('po_name', 'like', '%'.$poName.'%');
         }
         if (! empty($filters['branch'])) {
             $query->where('branch', $filters['branch']);
