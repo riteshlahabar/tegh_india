@@ -10,6 +10,14 @@
         <option value="{{ $person }}" @selected(($filters['sales'] ?? '') === $person)>{{ $person }}</option>
       @endforeach
     </select>
+    <select class="form-select" name="po_name">
+      <option value="">PO Name</option>
+      @forelse($poNames as $poName)
+        <option value="{{ $poName }}" @selected(($filters['po_name'] ?? '') === $poName)>{{ $poName }}</option>
+      @empty
+        <option value="" disabled>No PO names received from BUSY yet</option>
+      @endforelse
+    </select>
     <select class="form-select" name="company" id="regionFilter">
       <option value="">Region</option>
       @foreach($cities as $city)
@@ -47,7 +55,7 @@
     <table class="crm-table">
       <thead>
         <tr>
-          <th>Party</th><th class="col-wide">Code</th><th class="col-wide">City</th><th class="col-wide">Contact</th><th class="col-wide">Mobile</th><th class="col-wide">Email</th><th>Invoice No.</th><th class="col-wide">Narration</th>
+          <th>Party</th><th class="col-wide">Code</th><th class="col-wide">City</th><th class="col-wide">Contact</th><th class="col-wide">Mobile</th><th class="col-wide">Email</th><th>Invoice No.</th><th class="col-wide">PO Name</th><th class="col-wide">Narration</th>
           <th>Invoice Date</th><th>Due Date</th><th>Invoice Amt</th><th class="col-wide">Received</th><th>Outstanding</th><th>Days Overdue</th>
           <th class="col-wide">Broker Name</th><th class="col-wide">Assigned</th><th>Status</th><th class="col-actions">Action</th>
         </tr>
@@ -62,6 +70,7 @@
             <td class="col-wide">{{ $invoice->party?->mobile }}</td>
             <td class="col-wide">{{ $invoice->party?->email }}</td>
             <td>{{ $invoice->invoice_no }}</td>
+            <td class="col-wide">{{ $invoice->po_name ?: '-' }}</td>
             <td class="col-wide">{{ $invoice->narration ?: $invoice->po_no ?: '-' }}</td>
             <td>{{ crm_date($invoice->invoice_date) }}</td>
             <td>{{ crm_date($invoice->due_date) }}</td>
@@ -75,7 +84,7 @@
             <td class="col-actions">@include('partials.dashboard.action-buttons', ['invoice' => $invoice])</td>
           </tr>
         @empty
-          <tr><td colspan="18"><div class="empty-state"><i class="fa-regular fa-folder-open"></i><div>No records match these filters.</div></div></td></tr>
+          <tr><td colspan="19"><div class="empty-state"><i class="fa-regular fa-folder-open"></i><div>No records match these filters.</div></div></td></tr>
         @endforelse
       </tbody>
     </table>

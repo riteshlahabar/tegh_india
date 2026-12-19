@@ -222,6 +222,33 @@ class BusyIntegrationTest extends TestCase
         }
     }
 
+    public function test_sync_stores_changes_and_clears_the_invoice_po_name(): void
+    {
+        $poName = 'PO-9000';
+        Http::fake([
+            '*get_outstanding.php' => function () use (&$poName) {
+                return Http::response(['statuscode' => 200, 'result' => [[
+                    'ERPCode' => 423,
+                    'POName' => $poName,
+                    'Inv_Date' => '2026-07-01 00:00:00',
+                    'Inv_No' => 'TCIPL/1001/26-27',
+                    'Account_Name' => 'ABC Electricals Pvt Ltd',
+                    'Inv_Amount' => 1000,
+                    'Outstanding_Amt' => 1000,
+                    'DueDate' => '2026-07-31 00:00:00',
+                ]]], 200);
+            },
+            '*' => Http::response(['statuscode' => 200, 'result' => []], 200),
+        ]);
+
+        foreach (['PO-9000' => 'PO-9000', ' Site B ' => 'Site B', '' => null] as $sent => $stored) {
+            $poName = $sent;
+            app(BusySyncService::class)->sync('test', company: 'mumbai');
+
+            $this->assertSame($stored, Invoice::where('invoice_no', 'TCIPL/1001/26-27')->firstOrFail()->po_name);
+        }
+    }
+
     public function test_sync_marks_invoices_paid_when_they_leave_outstanding(): void
     {
         $party = Party::create([

@@ -31,6 +31,7 @@ class Invoice extends Model
         'company',
         'invoice_no',
         'po_no',
+        'po_name',
         'narration',
         'invoice_date',
         'due_date',

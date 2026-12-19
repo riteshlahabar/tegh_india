@@ -36,7 +36,24 @@ class OutstandingPageService
             'assignees' => User::where('role', 'telecaller')->orderBy('name')->get(),
             'cities' => array_column(BusyCompanies::all(), 'label'),
             'citiesByCompany' => $this->citiesByCompany(),
+            'poNames' => $this->poNames(),
         ];
+    }
+
+    /**
+     * PO names for the filter dropdown, limited to invoices this user can see.
+     *
+     * @return list<string>
+     */
+    private function poNames(): array
+    {
+        return Invoice::query()
+            ->visibleTo(auth()->user())
+            ->whereNotNull('po_name')
+            ->distinct()
+            ->orderBy('po_name')
+            ->pluck('po_name')
+            ->all();
     }
 
     /**
@@ -104,6 +121,9 @@ class OutstandingPageService
         }
         if (! empty($filters['sales'])) {
             $query->where('sales_person', $filters['sales']);
+        }
+        if (! empty($filters['po_name'])) {
+            $query->where('po_name', $filters['po_name']);
         }
         if (! empty($filters['branch'])) {
             $query->where('branch', $filters['branch']);

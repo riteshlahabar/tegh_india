@@ -352,7 +352,7 @@ class AdminController extends Controller
 
     public function exportOutstanding(Request $request, OutstandingPageService $service)
     {
-        $filters = $request->only(['party', 'invoice', 'sales', 'branch', 'assigned', 'status', 'aging', 'city', 'company']);
+        $filters = $request->only(['party', 'invoice', 'sales', 'branch', 'assigned', 'status', 'aging', 'city', 'company', 'po_name']);
         $rows = $service->exportQuery($filters)->get();
 
         $filename = 'tegh-outstanding-'.now()->format('Ymd-His').'.csv';
@@ -361,7 +361,7 @@ class AdminController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, chr(0xEF).chr(0xBB).chr(0xBF));
             fputcsv($out, [
-                'Party', 'Code', 'Contact', 'Mobile', 'Email', 'City', 'Invoice No.', 'Narration',
+                'Party', 'Code', 'Contact', 'Mobile', 'Email', 'City', 'Invoice No.', 'PO Name', 'Narration',
                 'Invoice Date', 'Due Date', 'Invoice Amt', 'Received', 'Outstanding',
                 'Days Overdue', 'Broker Name', 'Assigned', 'Status',
             ]);
@@ -374,6 +374,7 @@ class AdminController extends Controller
                     $invoice->party?->email,
                     $invoice->party?->city,
                     $invoice->invoice_no,
+                    $invoice->po_name,
                     $invoice->narration ?: $invoice->po_no,
                     optional($invoice->invoice_date)->toDateString(),
                     optional($invoice->due_date)->toDateString(),

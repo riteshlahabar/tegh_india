@@ -407,6 +407,10 @@ class BusySyncService
             if ($salesPerson !== null && $salesPerson !== '') {
                 $attributes['sales_person'] = $salesPerson;
             }
+            $poName = BusyPayload::poName($row);
+            if ($poName !== null) {
+                $attributes['po_name'] = $poName;
+            }
             $branch = BusyPayload::pick($row, ['Branch', 'branch']);
             if ($branch !== null && $branch !== '') {
                 $attributes['branch'] = $branch;
@@ -458,6 +462,7 @@ class BusySyncService
             'sales_person' => BusyPayload::broker($row, $invoice?->sales_person ?? $party->sales_person),
             'branch' => BusyPayload::pick($row, ['Branch', 'branch'], $invoice?->branch ?? $party->branch),
             'po_no' => $narration,
+            'po_name' => BusyPayload::poName($row, $invoice?->po_name),
             'narration' => $narration,
         ];
 

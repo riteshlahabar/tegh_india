@@ -83,6 +83,28 @@ final class BusyPayload
         return self::pick($row, ['SalesPerson', 'sales_person'], $default);
     }
 
+    /**
+     * The PO name BUSY holds against an invoice, sent as `POName`.
+     *
+     * Same rule as broker(): a blank clears the stored name, and the default
+     * applies only when the response carries no PO name field at all.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public static function poName(array $row, ?string $default = null): ?string
+    {
+        foreach ($row as $key => $value) {
+            if (self::normalizeKey((string) $key) === 'poname') {
+                // Cut to the column width, so one long value cannot fail a sync.
+                $name = mb_substr(trim((string) $value), 0, 255);
+
+                return $name !== '' ? $name : null;
+            }
+        }
+
+        return $default;
+    }
+
     public static function city(array $row, ?string $default = null): ?string
     {
         $explicit = self::pick($row, ['City', 'city', 'station', 'Station']);

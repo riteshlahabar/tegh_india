@@ -96,7 +96,7 @@ class CrmApiController extends Controller
 
     public function outstanding(Request $request, OutstandingPageService $service)
     {
-        $filters = $request->only(['party', 'invoice', 'sales', 'branch', 'assigned', 'status', 'aging', 'city', 'company']);
+        $filters = $request->only(['party', 'invoice', 'sales', 'branch', 'assigned', 'status', 'aging', 'city', 'company', 'po_name']);
         $data = $service->data($filters);
 
         return response()->json(array_merge(

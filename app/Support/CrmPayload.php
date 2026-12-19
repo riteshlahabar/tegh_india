@@ -45,6 +45,7 @@ class CrmPayload
             'invoice_no' => $invoice->invoice_no,
             'narration' => $invoice->narration ?: $invoice->po_no,
             'po_no' => $invoice->po_no,
+            'po_name' => $invoice->po_name,
             'party_id' => $invoice->party_id,
             'party' => $invoice->party?->name,
             'code' => $invoice->party?->code,
